@@ -1,0 +1,70 @@
+<!doctype html>
+<meta charset="utf-8">
+<!--
+Store screenshot canvas. Rendered by scripts/compose.sh via headless Chrome.
+Query params: w,h (canvas px) img (file:// URL of raw capture) head sub badge
+              b1,b2 (gradient colours) fg (text colour) accent frame(phone|none) crop(0-1, how much of device is pushed below the edge)
+mode=feature: Google Play feature graphic layout. Everything that matters stays inside the official safe box (central 15%-85% of both axes,
+              measured from Google's cut-off-zone diagram: x 154-870, y 76-424 on 1024x500). Background glow may use the edges.
+Keep headlines to 2 lines, <= 6 words per line. Raw capture must be a real full-screen device screenshot.
+-->
+<style>
+  :root{--fg:#fff;--accent:#7c5cff}
+  *{box-sizing:border-box;margin:0}
+  html,body{width:100%;height:100%;overflow:hidden;font-family:-apple-system,"SF Pro Display","Helvetica Neue",Inter,Arial,sans-serif}
+  #c{position:relative;overflow:hidden;color:var(--fg)}
+  #txt{position:absolute;left:0;right:0;text-align:center;padding:0 6%}
+  #badge{display:inline-block;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:var(--fg);color:#111;border-radius:999px;padding:.45em 1.1em}
+  #head{font-weight:800;line-height:1.08;letter-spacing:-.02em;text-wrap:balance}
+  #sub{font-weight:500;opacity:.85;line-height:1.25;text-wrap:balance}
+  #dev{position:absolute;left:50%;transform:translateX(-50%);background:#0b0b0d;box-shadow:0 40px 120px rgba(0,0,0,.45),0 0 0 2px #2a2a2e inset}
+  #dev img{display:block;width:100%;height:auto}
+  #glow{position:absolute;border-radius:50%;filter:blur(120px);opacity:.55;background:var(--accent)}
+</style>
+<div id="c"><div id="glow"></div><div id="txt"><div id="badge"></div><div id="head"></div><div id="sub"></div></div><div id="dev"><img id="im"></div></div>
+<script>
+const q=new URLSearchParams(location.search);
+const W=+q.get('w')||1290,H=+q.get('h')||2796;
+const $=id=>document.getElementById(id), c=$('c');
+document.documentElement.style.setProperty('--fg',q.get('fg')||'#fff');
+document.documentElement.style.setProperty('--accent',q.get('accent')||'#7c5cff');
+c.style.width=W+'px';c.style.height=H+'px';
+c.style.background=`linear-gradient(165deg,${q.get('b1')||'#1b1146'},${q.get('b2')||'#0a0a1f'})`;
+const land=W>H, u=Math.min(W,H)/100; // u = 1% of short side
+$('head').textContent=q.get('head')||'';$('sub').textContent=q.get('sub')||'';
+if(q.get('badge')){$('badge').textContent=q.get('badge');$('badge').style.fontSize=1.9*u+'px';$('badge').style.marginBottom=2.2*u+'px'}else $('badge').remove();
+$('head').style.fontSize=(land?8.4:8.2)*u+'px';
+$('sub').style.fontSize=(land?3.6:3.6)*u+'px';$('sub').style.marginTop=1.6*u+'px';
+if(!q.get('sub'))$('sub').remove();
+$('txt').style.top=(land?8:5.5)*u+'px';
+if(land){const x=$('txt').style;x.left='10%';x.right='auto';x.width='42%';x.textAlign='left';x.padding='0';x.top='50%';x.transform='translateY(-50%)'}
+const feat=q.get('mode')==='feature';
+const im=$('im');im.src=q.get('img');
+const dev=$('dev');
+im.onload=()=>{
+  if(feat){
+    const sx=W*.15,sy=H*.15,sw=W*.70,sh=H*.70, cardW=sh*.9;
+    const x=$('txt').style;x.left=sx+'px';x.right='auto';x.width=(sw-cardW-sh*.12)+'px';x.textAlign='left';x.padding='0';x.top=(sy+sh/2)+'px';x.transform='translateY(-50%)';
+    let fs=sh*.17;const hd=$('head');hd.style.fontSize=fs+'px';
+    if($('sub'))$('sub').style.fontSize=sh*.07+'px';
+    if($('badge')){$('badge').style.fontSize=sh*.045+'px';$('badge').style.marginBottom=sh*.04+'px'}
+    while($('txt').getBoundingClientRect().height>sh && fs>10){fs-=2;hd.style.fontSize=fs+'px'}
+    dev.style.cssText+=`;left:${sx+sw-cardW}px;top:${sy}px;transform:none;width:${cardW}px;height:${sh}px;padding:0;border-radius:${sh*.07}px;overflow:hidden`;
+    im.style.cssText+=`;width:100%;height:100%;object-fit:cover;object-position:top center;border-radius:0`;
+    const g=$('glow');g.style.width=g.style.height=H*1.4+'px';g.style.left=W*.62+'px';g.style.top=-H*.2+'px';
+    document.title='ready';return;
+  }
+  const framed=q.get('frame')!=='none';
+  const devW=(land?H*1.05*im.naturalWidth/im.naturalHeight:W*0.84);
+  dev.style.width=devW+'px';
+  const pad=framed?devW*0.028:0;
+  dev.style.padding=pad+'px';
+  dev.style.borderRadius=(framed?devW*0.14:devW*0.06)+'px';
+  im.style.borderRadius=(framed?devW*0.115:devW*0.05)+'px';
+  const textBottom=land?H*0.5:$('txt').getBoundingClientRect().bottom;
+  if(land){dev.style.left='auto';dev.style.right=W*0.11+'px';dev.style.transform='none';dev.style.top=H*0.12+'px'}
+  else dev.style.top=(textBottom+3*u)+'px';
+  const g=$('glow');g.style.width=g.style.height=W*0.9+'px';g.style.left=(land?W*0.45:W*0.05)+'px';g.style.top=(land?0:textBottom)+'px';
+  document.title='ready';
+};
+</script>

@@ -56,8 +56,8 @@ Write `spec.<locale>.json` from `templates/panorama.example.json` (`**bold**` in
 ## Workflow
 
 ### 1. Intake and competitor read
-- Read `README.md`, `PLAN.md`, `STORE_LISTING.md`: the promise, differentiators, claims allowed, listing languages (this repo localises en/fr/es/de).
-- Look at competitors in the browser tools (`https://play.google.com/store/search?q=<keyword>&c=apps`), screenshot the first 3 images of the top 5, note patterns. Cross-check with the iTunes lookup in the `app-store-assets` skill.
+- Read `README.md`, `PLAN.md`, `STORE_LISTING.md`: the promise, differentiators, claims allowed, listing languages (for example en/fr/es/de).
+- Look at competitors in a browser (or fetch the pages if you have no browser tool) (`https://play.google.com/store/search?q=<keyword>&c=apps`), screenshot the first 3 images of the top 5, note patterns. Cross-check with the iTunes lookup in the `app-store-assets` skill.
 - Choose the promise and screen sequence from the table in `references/research.md`. Do not copy iOS-style award or rating badges: Play forbids them.
 
 ### 2. Storyboard
@@ -69,7 +69,7 @@ Write `screens.<locale>.tsv` (tab separated: `raw_png<TAB>headline<TAB>subline<T
 
 ### 3. Prepare the device
 ```bash
-S=.claude/skills/play-store-assets/scripts
+S=${SKILL_DIR:-.claude/skills/play-store-assets}/scripts   # set SKILL_DIR to wherever this skill folder lives
 adb devices; export ANDROID_SERIAL=<id>       # if several
 $S/capture.sh info
 $S/capture.sh demo-on                          # 12:00, full battery/wifi/cell, no notifications

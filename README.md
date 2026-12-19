@@ -1,6 +1,6 @@
 # store-asset-skills
 
-Two agent skills that produce app store listing visuals from a running app.
+Two tool-agnostic agent skills that produce app store listing visuals from a running app.
 
 | Skill | Produces |
 | --- | --- |
@@ -9,15 +9,19 @@ Two agent skills that produce app store listing visuals from a running app.
 
 Each skill captures screens from an emulator, simulator or device, composes captioned screenshots (including connected panorama sets), builds a promo video, validates the output against the stores' published rules, and lists the upload steps. Each folder holds a `SKILL.md` with the workflow, `scripts/`, HTML `templates/`, and `references/` with the spec notes.
 
-## Install
+## Use with any AI coding agent
 
-Copy a skill folder into your project's `.claude/skills/` or your user-level `~/.claude/skills/`:
+The skills are plain Markdown plus bash scripts, so they work with any agent that can read files and run shell commands. `SKILL.md` uses the common `name` and `description` frontmatter, which several tools load as an agent skill. Nothing in the scripts depends on a particular model or vendor.
 
-```bash
-cp -R skills/play-store-assets ~/.claude/skills/
-```
+1. Clone this repo, or copy a folder from `skills/` into your app project.
+2. Point your agent at it using whichever applies:
+   - **Tools with a skills folder** (for example Claude Code, and other agents that support the same `SKILL.md` format): copy the skill folder into that tool's skills directory, such as `.claude/skills/` or `~/.claude/skills/`. Check your tool's documentation for its exact location.
+   - **Tools that read `AGENTS.md`**: keep this repo's `AGENTS.md` next to the skills, or copy its contents into your project's own `AGENTS.md`, `GEMINI.md`, `.cursor/rules`, `.github/copilot-instructions.md` or `CONVENTIONS.md`.
+   - **Any chat or agent without file loading**: say "Read `skills/play-store-assets/SKILL.md` and follow it", or paste the file into the conversation.
+3. If the skill folder is not at `.claude/skills/<name>`, export `SKILL_DIR` with its path before running the scripts.
+4. Ask for what you need: make, redo, localise or validate your store screenshots, feature graphic, icon or promo video.
 
-Then ask your agent to make, redo, localise or validate your store screenshots.
+An agent that cannot view images can still run the scripts and the `validate.sh` checks, but you should review the generated screenshots yourself.
 
 ## Requirements
 

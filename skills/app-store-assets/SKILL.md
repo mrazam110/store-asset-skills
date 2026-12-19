@@ -70,7 +70,7 @@ Write `screens.<locale>.tsv` (tab separated: `raw_png<TAB>headline<TAB>subline<T
 
 ### 3. Prepare the simulator
 ```bash
-S=.claude/skills/app-store-assets/scripts
+S=${SKILL_DIR:-.claude/skills/app-store-assets}/scripts   # set SKILL_DIR to wherever this skill folder lives
 $S/capture.sh devices                        # find UDIDs
 $S/capture.sh boot <iPhone-17-Pro-udid>      # captures 1206x2622 (medium DI, REQUIRED set)
 $S/capture.sh status-bar                     # 9:41, full battery/signal, no carrier

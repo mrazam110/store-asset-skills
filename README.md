@@ -1,5 +1,7 @@
 # store-asset-skills
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 Two tool-agnostic agent skills that produce app store listing visuals from a running app.
 
 | Skill | Produces |

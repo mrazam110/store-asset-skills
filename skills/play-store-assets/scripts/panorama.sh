@@ -8,7 +8,8 @@
 set -euo pipefail
 SIZE=${1:?size WxH}; OUT=${2:?out dir}; SPEC=${3:?spec.json}; PREFIX=${4:-phone}
 W=${SIZE%x*}; H=${SIZE#*x}
-CHROME=${CHROME:-"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"}
+. "$(dirname "$0")/lib.sh"
+CHROME=$(find_chrome) || exit 1
 HERE=$(cd "$(dirname "$0")/../templates" && pwd)
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$OUT/preview"
@@ -33,7 +34,7 @@ PY
 FILES=()
 for ((i=0; i<N; i++)); do
   F=$(printf "%s/%s_%02d.png" "$OUT" "$PREFIX" $((i+1)))
-  "$CHROME" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1 \
+  chrome_headless \
     --allow-file-access-from-files --virtual-time-budget=4000 \
     --window-size="$W,$((H+200))" --screenshot="$TMP/shot.png" "file://$TMP/page.html?i=$i" >/dev/null 2>&1
   ffmpeg -nostdin -v error -y -i "$TMP/shot.png" -vf "crop=$W:$H:0:0" -pix_fmt rgb24 -frames:v 1 "$F"

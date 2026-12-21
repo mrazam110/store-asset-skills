@@ -7,11 +7,12 @@
 #   anything else       phone: each side 320-3840, long side <= 2.3x short side, no alpha, <=8MB
 # Warnings (not failures): phone shots under 1080x1920 / 1920x1080 are not eligible for recommendation surfaces.
 set -uo pipefail
+. "$(dirname "$0")/lib.sh"
 bad=0
 for f in "${1:?dir}"/*.png "$1"/*.jpg "$1"/*.jpeg; do
   [ -f "$f" ] || continue
-  b=$(basename "$f"); w=$(sips -g pixelWidth "$f" | awk '/pixelWidth/{print $2}'); h=$(sips -g pixelHeight "$f" | awk '/pixelHeight/{print $2}')
-  alpha=$(sips -g hasAlpha "$f" | awk '/hasAlpha/{print $2}'); kb=$(( $(stat -f%z "$f") / 1024 ))
+  b=$(basename "$f"); w=$(img_w "$f"); h=$(img_h "$f")
+  alpha=$(img_alpha "$f"); kb=$(file_kb "$f")
   s=$((w<h?w:h)); l=$((w>h?w:h)); msg=""; warn=""
   case "$b" in
     feature*) { [ "$w" = 1024 ] && [ "$h" = 500 ]; } || msg="feature graphic must be exactly 1024x500"; [ "$alpha" = yes ] && msg="$msg has alpha (use JPEG or 24-bit PNG)";;

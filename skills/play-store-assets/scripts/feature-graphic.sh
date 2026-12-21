@@ -12,4 +12,4 @@ case "$OUT" in
   *.png) ffmpeg -loglevel error -y -i "$T/01.png" -vf "scale=1024:500:flags=lanczos,format=rgb24" -frames:v 1 "$OUT" ;;
   *) ffmpeg -loglevel error -y -i "$T/01.png" -vf "scale=1024:500:flags=lanczos,format=yuvj444p" -q:v 1 "$OUT" ;;
 esac
-echo "$OUT"; sips -g pixelWidth -g pixelHeight "$OUT" | tail -2
+. "$(dirname "$0")/lib.sh"; echo "$OUT"; echo "$(img_w "$OUT")x$(img_h "$OUT")"

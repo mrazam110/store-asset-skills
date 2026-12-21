@@ -25,14 +25,21 @@ An agent that cannot view images can still run the scripts and the `validate.sh`
 
 ## Requirements
 
-The scripts are written for macOS and need:
+The scripts run on macOS and Linux (bash 3.2 or newer) and need:
 
 - `ffmpeg` and `ffprobe`
-- `python3`
-- `sips` (ships with macOS)
-- Google Chrome, used headless to render the HTML templates. Set `CHROME` to override its path.
+- `python3` (standard library only)
+- A Chrome-family browser, used headless to render the HTML templates. Chrome, Chromium and Edge are found automatically. Set `CHROME=/path/to/browser` to override, and `CHROME_FLAGS` to add flags (`--no-sandbox` is added by default when running as root, for example in Docker or CI).
 - Play skill: `adb` and an Android emulator or device
-- App Store skill: Xcode command line tools (`xcrun simctl`) and an iOS Simulator
+- App Store skill: Xcode command line tools (`xcrun simctl`) and an iOS Simulator for `capture.sh`. That one script only works on macOS because the iOS Simulator does. Capture on a Mac, copy the files over, and the composing, panorama, video and validation scripts run anywhere.
+
+Linux setup, for example on Debian or Ubuntu:
+
+```bash
+sudo apt install ffmpeg python3 chromium fonts-liberation fonts-noto-core
+```
+
+Fonts matter. The templates prefer system fonts (San Francisco, Helvetica Neue, Inter), then fall back to Segoe UI, Roboto, Noto Sans, Liberation Sans and DejaVu Sans, so text will look slightly different on Linux than on macOS. Install the font you want your screenshots to use. Install an emoji font such as `fonts-noto-color-emoji` if your captions use emoji. A snap-packaged Chromium may be unable to read files outside your home folder, so use a `.deb` Chromium or Chrome if renders come out blank.
 
 ## Notes
 

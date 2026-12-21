@@ -140,5 +140,5 @@ Fix every FAIL (size, alpha, duration, fps, codec, audio, resolution). Then run 
 - `ffmpeg` here has no `drawtext`; captions come from Chrome (`templates/caption.html`).
 - `ffmpeg` inside a `while read` loop needs `-nostdin` (set) or it eats the TSV.
 - Simulator video is variable frame rate; the script normalises to 30 fps.
-- Output sizes must match exactly: `sips -g pixelWidth -g pixelHeight file`.
+- Output sizes must match exactly: `ffprobe -v error -show_entries stream=width,height -of csv=p=0 file` (or run `$S/validate.sh <dir>`).
 - The device frame is a generic bezel. Use `FRAME=none` if the user or App Review prefers none.

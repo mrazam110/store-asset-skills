@@ -8,13 +8,14 @@
 set -euo pipefail
 OUT=${1:?out}; SIZE=${2:?WxH}; TSV=${3:?tsv}; ACC=${4:-7c5cff}; BG=${5:-0a0a1f}
 W=${SIZE%x*}; H=${SIZE#*x}; T=$(mktemp -d); n=0
-CHROME=${CHROME:-"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"}
+. "$(dirname "$0")/lib.sh"
+CHROME=$(find_chrome) || exit 1
 HERE=$(cd "$(dirname "$0")/../templates" && pwd)
 while IFS=$'\t' read -r SRC CAP DUR OFF || [ -n "${SRC:-}" ]; do
   [ -z "${SRC:-}" ] && continue; n=$((n+1)); OFF=${OFF:-0}
   CH=$((H*14/100))
   CAPURL="file://$HERE/caption.html?fs=$((H/20))&t=$(python3 -I -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1]))' "$CAP")"
-  "$CHROME" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1 --default-background-color=00000000 \
+  chrome_headless --default-background-color=00000000 \
     --virtual-time-budget=2000 --window-size="$W,$CH" --screenshot="$T/cap$n.png" "$CAPURL" >/dev/null 2>&1
   ffmpeg -nostdin -loglevel error -y -ss "$OFF" -t "$DUR" -i "$SRC" -loop 1 -t "$DUR" -i "$T/cap$n.png" -f lavfi -i "anullsrc=r=44100:cl=stereo" -shortest \
     -filter_complex "[0:v]scale=-2:$((H*82/100)):flags=lanczos,pad=$W:$H:(ow-iw)/2:$((H*15/100)):color=0x$BG,fps=30[b];\

@@ -11,6 +11,9 @@
 #   devices                   list available iPhone 6.9"/iPad 13" simulators
 # Target device: $SIM (default "booted"). Output dir: ${RAW_DIR:-raw}
 set -euo pipefail
+if [ "$(uname -s)" != Darwin ]; then
+  echo "capture.sh drives the iOS Simulator, which only runs on macOS. Capture on a Mac, copy the PNG/video files here, then use compose.sh, panorama.sh, promo-video.sh and validate.sh." >&2; exit 2
+fi
 SIM=${SIM:-booted}; RAW=${RAW_DIR:-raw}; mkdir -p "$RAW"
 case "${1:-}" in
   boot) xcrun simctl boot "${2:?udid}" 2>/dev/null || true; open -a Simulator; xcrun simctl bootstatus "$2" -b ;;

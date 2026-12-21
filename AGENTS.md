@@ -10,7 +10,7 @@ When a user asks for store listing visuals:
 Rules for any agent:
 
 - Set `SKILL_DIR` to the skill's folder if it is not at `.claude/skills/<name>`. The scripts are run from the user's app project, not from this repository.
-- Run the scripts with bash. They need `ffmpeg`, `ffprobe`, `python3`, `sips` and headless Google Chrome (`CHROME` overrides the path). Play also needs `adb`; the App Store skill needs `xcrun simctl`.
+- Run the scripts with bash on macOS or Linux. They need `ffmpeg`, `ffprobe`, `python3` and a Chrome-family browser (Chrome, Chromium or Edge; auto-detected, `CHROME` overrides the path). Play also needs `adb`. The App Store skill's `capture.sh` needs macOS with `xcrun simctl`; everything else in it runs on Linux too.
 - Look at generated images before reporting them done. If you cannot view images, say so and ask the user to check them.
 - Re-check `references/official-specs.md` against the current Google and Apple documentation before telling the user a set is ready to upload.
 - Use only media the user has the right to publish. Never invent ratings, download counts, awards or prices.

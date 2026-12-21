@@ -5,8 +5,9 @@
 # Only the optional Dark variant is supposed to have a transparent background; Tinted must be grayscale.
 # This script scales to 1024x1024 (Lanczos) and flattens onto a solid background so no alpha channel remains, then verifies.
 set -euo pipefail
+. "$(dirname "$0")/lib.sh"
 IN=${1:?in.png}; OUT=${2:?out.png}; BG=${3:-ffffff}
 ffmpeg -nostdin -loglevel error -y -i "$IN" -filter_complex "color=c=0x$BG:s=1024x1024[bg];[0:v]scale=1024:1024:flags=lanczos,format=rgba[fg];[bg][fg]overlay=format=auto,format=rgb24" -frames:v 1 "$OUT"
-w=$(sips -g pixelWidth "$OUT" | awk '/pixelWidth/{print $2}'); h=$(sips -g pixelHeight "$OUT" | awk '/pixelHeight/{print $2}'); a=$(sips -g hasAlpha "$OUT" | awk '/hasAlpha/{print $2}')
+w=$(img_w "$OUT"); h=$(img_h "$OUT"); a=$(img_alpha "$OUT")
 echo "$OUT ${w}x${h} alpha=$a"; [ "$w" = 1024 ] && [ "$h" = 1024 ] && [ "$a" = no ] && echo "OK: 1024x1024, opaque" || { echo "FAIL"; exit 1; }
 echo "Reminder: do not pre-round corners or bake shadows/glows; keep key content centred. Ship it in the Xcode asset catalog (iOS 1024pt well) or Icon Composer file."
